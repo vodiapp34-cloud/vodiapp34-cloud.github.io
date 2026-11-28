@@ -26,14 +26,29 @@
       #game { position: relative; width: 100%; height: 100%; background: #0a0e22; }
       #unity-canvas { width: 100%; height: 100%; display: block; background: #0a0e22; }
       #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-        background: #0a0e22 url("bg.jpg") center / cover no-repeat; color: #fff; padding-bottom: 14%; box-sizing: border-box; }
-      #loading::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,34,0.1) 0%, rgba(10,14,34,0.85) 75%); }
-      #loading > * { position: relative; }
-      #title { font-size: clamp(42px, 11vmin, 88px); font-weight: 900; color: #ffc24e; letter-spacing: 1px; text-shadow: 0 4px 0 #3a1a04, 0 0 24px rgba(255,140,30,.45); }
+        background: #0a0e22; color: #fff; padding-bottom: 12%; box-sizing: border-box; overflow: hidden; transition: opacity .5s ease; }
+      /* Owner 28 Nov: a livelier opening - the picture drifts closer, the logo drops in and floats, a light runs over the bar. */
+      #loading.done { opacity: 0; pointer-events: none; }
+      #pic { position: absolute !important; inset: -4%; background: url("bg.jpg") center / cover no-repeat; animation: drift 16s ease-in-out infinite alternate; }
+      @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+      #logo { position: absolute !important; top: 9%; left: 0; right: 0; text-align: center; animation: drop .7s cubic-bezier(.2,1.4,.4,1) both, float 3s ease-in-out .7s infinite; }
+      @keyframes drop { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+      #mote { position: absolute !important; inset: 0; pointer-events: none; opacity: .7; animation: rise 18s linear infinite;
+        background-image: radial-gradient(circle, rgba(255,214,140,.55) 0 2px, transparent 3px), radial-gradient(circle, rgba(255,214,140,.4) 0 1.5px, transparent 2.5px);
+        background-size: 180px 220px, 260px 300px; background-position: 0 0, 90px 140px; }
+      @keyframes rise { from { background-position: 0 0, 90px 140px; } to { background-position: 40px -440px, 50px -460px; } }
+      #loading::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(10,14,34,0.1) 0%, rgba(10,14,34,0.85) 75%); }
+      #loading > * { position: relative; z-index: 3; }
+      #loading > #pic { z-index: 0; } #loading > #mote { z-index: 2; }
+      #title { margin: 0; font-size: clamp(42px, 11vmin, 88px); font-weight: 900; color: #ffc24e; letter-spacing: 1px; text-shadow: 0 4px 0 #3a1a04, 0 0 24px rgba(255,140,30,.45); }
       #title span { color: #ff6a10; }
       #tag { margin: 6px 0 26px; font-size: clamp(14px, 3.4vmin, 22px); opacity: .9; }
       #bar { width: 62%; max-width: 420px; height: 16px; border-radius: 10px; background: rgba(255,255,255,.12); border: 2px solid #d9a441; overflow: hidden; }
-      #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ff8a1a, #ffc24e); transition: width .2s; }
+      #fill { position: relative; width: 0%; height: 100%; background: linear-gradient(90deg, #ff8a1a, #ffc24e); transition: width .2s; overflow: hidden; }
+      #fill::after { content: ""; position: absolute; top: 0; bottom: 0; width: 60px; left: -60px; background: linear-gradient(90deg, transparent, rgba(255,250,230,.75), transparent); animation: shine 1.4s linear infinite; }
+      @keyframes shine { to { left: 110%; } }
+      @media (prefers-reduced-motion: reduce) { #pic, #logo, #mote, #fill::after { animation: none; } }
       #hint { margin-top: 12px; font-size: 13px; opacity: .7; }
       #warning { position: absolute; left: 0; right: 0; top: 0; color: #fff; text-align: center; font-size: 14px; }
     </style>
@@ -42,8 +57,9 @@
     <div id="game">
       <canvas id="unity-canvas" tabindex="-1"></canvas>
       <div id="loading">
-        <div id="title">PatiGo <span>X</span></div>
-        <div id="tag">İstanbul çatılarında koş!</div>
+        <div id="pic"></div>
+        <div id="mote"></div>
+        <div id="logo"><div id="title">PatiGo <span>X</span></div><div id="tag">İstanbul çatılarında koş!</div></div>
         <div id="bar"><div id="fill"></div></div>
         <div id="hint">Yükleniyor... İlk açılış biraz sürebilir.</div>
       </div>
@@ -61,25 +77,27 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/94a8fd34fff35c7244a0dce32441aa4f.data.unityweb",
+        dataUrl: buildUrl + "/48afb1512b0bafcfa92197e18c24b5ab.data.unityweb",
         frameworkUrl: buildUrl + "/e5f225420d3ebc145d807bee09d2c299.framework.js.unityweb",
-        codeUrl: buildUrl + "/e26b547687f15d37a0803404e05e1585.wasm.unityweb",
+        codeUrl: buildUrl + "/50094e4b76077e7d9343b80ab661db59.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "PatiGo",
         productName: "PatiGo X",
-        productVersion: "0.9.1128.1807",
+        productVersion: "0.9.1128.2324",
         showBanner: unityShowBanner,
         // Retina / phone screens: drawing at the full device pixel ratio meant 3-4x the pixels and freezes (owner 28 Nov).
         // 1.25 keeps the picture sharp while the GPU keeps up.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 1.25), // phones: sharper (owner 28 Nov "pixelated"); Retina Macs stay capped for speed
       };
       var script = document.createElement("script");
-      script.src = buildUrl + "/ae5b10ff21acd80e382905524723624f.loader.js";
+      script.src = buildUrl + "/b6d9b865283221aca9052297b6aac0eb.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
           document.querySelector("#fill").style.width = (100 * progress) + "%";
         }).then(function (instance) {
-          document.querySelector("#loading").style.display = "none";
+          var l = document.querySelector("#loading");
+          l.className = "done"; // fades into the game's own opening (same picture)
+          setTimeout(function () { l.style.display = "none"; }, 600);
           window.patigoInstance = instance;
         }).catch(function (message) { unityShowBanner(String(message), 'error'); });
       };
