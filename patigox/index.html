@@ -77,20 +77,20 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/1b67dbd637c0dc36d893f3587ffaa93c.data.unityweb",
+        dataUrl: buildUrl + "/efe39c4053f64621596fa25875e4dddc.data.unityweb",
         frameworkUrl: buildUrl + "/e5f225420d3ebc145d807bee09d2c299.framework.js.unityweb",
-        codeUrl: buildUrl + "/bbdad2ff3707ee8ee66197704f935915.wasm.unityweb",
+        codeUrl: buildUrl + "/4065befc503475d5636a2dddecd64993.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "PatiGo",
         productName: "PatiGo X",
-        productVersion: "0.9.1129.0249",
+        productVersion: "0.9.1129.1505",
         showBanner: unityShowBanner,
         // Retina / phone screens: drawing at the full device pixel ratio meant 3-4x the pixels and freezes (owner 28 Nov).
         // 1.25 keeps the picture sharp while the GPU keeps up.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 1.25), // phones: sharper (owner 28 Nov "pixelated"); Retina Macs stay capped for speed
       };
       var script = document.createElement("script");
-      script.src = buildUrl + "/4dc1cb22708c953a4e973edec3ed43e4.loader.js";
+      script.src = buildUrl + "/d15c53e6783b76f7d26ef722c51a055f.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
           document.querySelector("#fill").style.width = (100 * progress) + "%";
